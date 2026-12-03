@@ -107,6 +107,7 @@ class SpapiOrderClient(SpapiBase):
         try:
             past_orders = self.api_model.get_orders(CreatedAfter = iso_8601_timestamp(-4))
             present_orders = self.api_model.get_orders(CreatedAfter = iso_8601_timestamp(-1))
+            
             orders = past_orders.payload.get("Orders") + present_orders.payload.get("Orders")
             #orders = self.get_all_orders(CreatedAfter = iso_8601_timestamp(-3))
             if orders:

@@ -209,12 +209,12 @@ class StoreReport(View):
                     
                     if selected_report_type == "Order Report":
                         shipping_date = request.POST.get("shipping_date")
-                        method = request.POST.get("payment_method")
+                        payment_method = request.POST.get("payment_method")
                         
                         order_ids  = order_client.get_order_ids(
                             CreatedAfter = iso_8601_converter(from_date),
                             LatestShipDate = shipping_date,
-                            PaymentMethods = [method],
+                            PaymentMethods = [payment_method],
                             OrderStatuses = "Shipped"
                         )
                         
@@ -288,7 +288,8 @@ class StoreReport(View):
                     response = HttpResponse( 
                         content_type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                     )
-                    response['Content-Disposition'] = f'attachment; filename = {selected_report_type} : {from_date} - {to_date}.xlsx'
+                    #response['Content-Disposition'] = f'attachment; filename = {selected_report_type} : {from_date} to {to_date}.xlsx'
+                    response['Content-Disposition'] = f'attachment; filename = {selected_report_type} : {from_date} to {to_date} - {payment_method}.xlsx'
                     
                     with pd.ExcelWriter(response, engine='openpyxl') as writer:
                         report_df.to_excel(writer,index=False,sheet_name="Report")
