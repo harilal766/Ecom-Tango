@@ -60,8 +60,10 @@ class Test_SpapiOrderClient(Test_SpapiBase):
         self.assertEqual(type(ids),list)
         self.assertGreater(len(ids), 1)
         
-    @skip("")
+    #@skip("")
     def test_get_shipping_dates(self):
+        """ the dates should past, current and future dates.
+        """
         dates = self.test_api_model.get_shipping_dates()
         self.assertGreater(len(dates),1)
         self.assertEqual(True, self.ship_date in dates)
@@ -88,8 +90,7 @@ class Test_SpapiReportClient(Test_SpapiBase):
                 dataStartTime = self.few_days_ago
                 #dataEndTime=iso_8601_timestamp(0)
             )
-            print(id)
             self.assertEqual(id.isdigit(), True)
-
             df = self.test_api_model.create_report_df(reportId=id)
+            print(df)
             self.assertIsNotNone(df)

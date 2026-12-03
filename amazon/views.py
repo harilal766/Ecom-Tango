@@ -96,12 +96,18 @@ class SpapiOrderClient(SpapiBase):
             return order_ids
         
     def get_shipping_dates(self):
+        """_summary_
+        The shipping dates will be 3 types, yesterday, today, and tomorrow. 
+        Atleast these 3 kinds should be present.
+
+        Returns:
+            list : shipping dates sorted in ascending order.
+        """
         date_list = []
         try:
-            orders = self.api_model.get_orders(
-                CreatedAfter = iso_8601_timestamp(-1)
-            )
-            orders = orders.payload.get("Orders")
+            past_orders = self.api_model.get_orders(CreatedAfter = iso_8601_timestamp(-4))
+            present_orders = self.api_model.get_orders(CreatedAfter = iso_8601_timestamp(-1))
+            orders = past_orders.payload.get("Orders") + present_orders.payload.get("Orders")
             #orders = self.get_all_orders(CreatedAfter = iso_8601_timestamp(-3))
             if orders:
                 for order in orders:
@@ -109,7 +115,7 @@ class SpapiOrderClient(SpapiBase):
                     latest_date = order["LatestShipDate"]
                     if latest_date not in date_list:
                         date_list.append(latest_date)
-                print(f'Dates : {date_list}')
+                #print(f'Dates : {date_list}')
         except Exception as e:
             print(e)
         else:
@@ -122,7 +128,6 @@ class SpapiOrderClient(SpapiBase):
             orders = self.api_model.get_orders(**kwargs)
             orders = orders.payload.get("Orders")
             df = pd.DataFrame(orders)
-            
         except Exception as e:
             print(e)
         else:
@@ -145,7 +150,7 @@ class SpapiReportClient(SpapiBase):
                 dataEndTime = dataEndTime
             )
             if report_details:
-                id = report_details.payload.get("reportId")
+                id = report_details.payload.get("reportId",None)
                 
         except Exception as e:
             print(e)
@@ -186,4 +191,4 @@ class SpapiReportClient(SpapiBase):
         else:
             if df is None:
                 print(report_details)
-            return df 
+            return df
